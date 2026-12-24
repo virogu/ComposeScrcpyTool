@@ -110,11 +110,15 @@ composeCompiler {
 compose.desktop {
     application {
         mainClass = "MainKt"
-        jvmArgs += listOf(
-            "-XX:+HeapDumpOnOutOfMemoryError",
-            "-Dfile.encoding=GBK",
-            "-XX:+UseParallelGC"
-        )
+        val isWindows = providers.systemProperty("os.name").orElse("").get()
+            .startsWith("Windows", ignoreCase = true)
+        jvmArgs += buildList {
+            add("-XX:+HeapDumpOnOutOfMemoryError")
+            if (isWindows) {
+                add("-Dfile.encoding=GBK")
+            }
+            add("-XX:+UseParallelGC")
+        }
         //args += listOf("-customArgument")
         nativeDistributions {
             buildTypes.release.proguard {

@@ -119,6 +119,9 @@ class HdcCommand(configStores: ConfigStores) : BaseCommand(configStores) {
     }
 
     override suspend fun killServer() {
+        if (!started) {
+            return
+        }
         exec(*executable, "kill", consoleLog = true)
         started = false
     }

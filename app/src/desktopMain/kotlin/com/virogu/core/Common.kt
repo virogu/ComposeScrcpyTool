@@ -47,7 +47,23 @@ object Common {
     }
 
     val resourceDir: File by lazy {
-        File(resourcePath).absoluteFile.also {
+        val raw = File(resourcePath).absoluteFile
+        val platformDir = when (platform) {
+            is Platform.Windows -> "windows"
+            is Platform.Linux -> "linux"
+            is Platform.MacOs -> "macos"
+            else -> null
+        }
+        val resolved = if (
+            !raw.resolve("app").isDirectory &&
+            platformDir != null &&
+            raw.resolve("resources/$platformDir/app").isDirectory
+        ) {
+            raw.resolve("resources/$platformDir")
+        } else {
+            raw
+        }
+        resolved.also {
             logger.info { "ResourceDir: ${it.path}" }
         }
     }
