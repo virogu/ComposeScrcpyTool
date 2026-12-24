@@ -71,13 +71,12 @@ kotlin {
             //https://google.github.io/accompanist/
         }
         commonTest.dependencies {
-            implementation(compose.desktop.uiTestJUnit4)
-            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.ui.test.junit4)
             implementation(libs.kotlin.test)
             implementation(libs.kotlin.test.junit)
         }
         desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
+            implementation(libs.compose.desktop)
             implementation(libs.kotlinx.coroutines.swing)
         }
     }

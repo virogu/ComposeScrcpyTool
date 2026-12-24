@@ -1,42 +1,34 @@
 [versions]
 #https://github.com/JetBrains/kotlin/releases
-kotlin = "2.3.0"
-#https://github.com/google/ksp/releases
-ksp = "2.3.4"
-gmazzoBuildconfig = "3.0.3"
+kotlin = "2.5.0"
+gmazzoBuildconfig = "6.1.2"
 #https://github.com/JetBrains/compose-multiplatform/releases
-composeMultiplatform = "1.10.3"
-#https://developer.android.google.cn/develop/ui/compose/bom/bom-mapping?hl=zh-cn
-composeBom = "2026.04.00"
+composeMultiplatform = "1.13.0"
 #https://klibs.io/project/Kotlin/kotlinx.coroutines
-kotlinx-coroutines = "1.10.2"
-apache-sshd = "2.15.0"
+kotlinx-coroutines = "1.11.0"
+apache-sshd = "2.21.0"
 #https://klibs.io/package/androidx.lifecycle/lifecycle-common
-lifecycle = "2.9.4"
-hilt = "2.51.1"
-slf4j = "2.0.17"
-logback = "1.5.18"
+lifecycle = "2.11.0"
+logback = "1.6.10"
 #https://repo1.maven.org/maven2/io/github/oshai/
-kotlin-logging = "7.0.7"
-kodein = "7.30.0"
-koin-bom = "4.1.0-Beta8"
+kotlin-logging = "8.0.7"
+kodein = "7.33.0"
 #https://klibs.io/project/Kotlin/kotlinx.serialization
-kotlin-serializable = "1.10.0"
+kotlin-serializable = "1.13.0"
 #https://klibs.io/package/androidx.datastore/datastore-preferences-core
-datastore = "1.2.0"
-junit = "5.9.2"
+datastore = "1.3.0"
 
 [libraries]
-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 compose-material = { module = "org.jetbrains.compose.material:material", version.ref = "composeMultiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
-compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version = "1.5.12" }
+compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version = "1.7.3" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "composeMultiplatform" }
+compose-ui-test-junit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "composeMultiplatform" }
 
-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 
@@ -47,22 +39,11 @@ apache-sshd-core = { module = "org.apache.sshd:sshd-core", version.ref = "apache
 apache-sshd-common = { module = "org.apache.sshd:sshd-common", version.ref = "apache-sshd" }
 apache-sshd-putty = { module = "org.apache.sshd:sshd-putty", version.ref = "apache-sshd" }
 
-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
-hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
-
-slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
-logback-core = { module = "ch.qos.logback:logback-core", version.ref = "logback" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
-
 kotlin-logging = { module = "io.github.oshai:kotlin-logging", version.ref = "kotlin-logging" }
-kotlin-logging-jvm = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
 
-koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
-koin-core = { module = "io.insert-koin:koin-core" }
 kodein-di-jvm = { module = "org.kodein.di:kodein-di-jvm", version.ref = "kodein" }
 kodein-di-conf-jvm = { module = "org.kodein.di:kodein-di-conf-jvm", version.ref = "kodein" }
-kodein-di-framework-android-x = { module = "org.kodein.di:kodein-di-framework-android-x", version.ref = "kodein" }
-kodein-di-framework-compose = { module = "org.kodein.di:kodein-di-framework-compose", version.ref = "kodein" }
 
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlin-serializable" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlin-serializable" }
@@ -70,17 +51,10 @@ datastore-preferences-core = { module = "androidx.datastore:datastore-preference
 
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-
 gmazzo-buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "gmazzoBuildconfig" }
