@@ -48,6 +48,8 @@ open class InitToolDefault : InitTool {
             Common.logger.info { "init..." }
             runCatching {
                 doInit()
+            }.onFailure { e ->
+                Common.logger.warn(e) { "doInit failed" }
             }
             afterInit()
             Common.logger.info { "init finish, spend ${System.currentTimeMillis() - t}ms" }

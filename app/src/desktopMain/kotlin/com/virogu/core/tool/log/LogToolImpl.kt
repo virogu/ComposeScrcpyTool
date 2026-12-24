@@ -35,7 +35,7 @@ class LogToolImpl : LogTool() {
 
     private val logListLevel: Level by lazy {
         if (Common.isDebug) {
-            Level.ALL
+            Level.TRACE
         } else {
             Level.INFO
         }
@@ -56,8 +56,9 @@ class LogToolImpl : LogTool() {
             return
         }
         if (logs.size >= 2000) {
-            runCatching {
+            try {
                 logs.removeRange(1500, logs.size)
+            } catch (_: Throwable) {
             }
         }
         logs.add(eventObject)

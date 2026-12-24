@@ -41,7 +41,6 @@ internal class RegexTest {
         val pidRegex = Regex("""\s*(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*""")
         s.trim().split("\n").mapNotNull {
             val r = pidRegex.find(it) ?: return@mapNotNull null
-            r.groupValues
             return@mapNotNull "USER:${r.groupValues[1]},UID:${r.groupValues[2]},PID:${r.groupValues[3]},CMD:${r.groupValues[4]}"
         }.also {
             println(it)

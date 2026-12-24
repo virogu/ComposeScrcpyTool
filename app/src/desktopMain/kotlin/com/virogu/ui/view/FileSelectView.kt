@@ -295,8 +295,9 @@ fun DropBoxPanel(
         DisposableEffect(true) {
             pane.add(component)
             onDispose {
-                runCatching {
+                try {
                     pane.remove(component)
+                } catch (_: Throwable) {
                 }
             }
         }

@@ -21,6 +21,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -168,9 +172,8 @@ private fun FileNameInputDialog(
     defaultHeight: Dp = TextFieldDefaults.MinHeight.times(6f),
     onConfirm: (String) -> Unit,
 ) {
-    var text by remember {
-        mutableStateOf("")
-    }
+    val textState = rememberTextFieldState()
+    val text = textState.text.toString()
     val errorString by remember(text) {
         val matchResults = Regex("[/\\\\:*?\"<>|]").findAll(text)
         if (matchResults.count() <= 0) {
@@ -205,16 +208,20 @@ private fun FileNameInputDialog(
                 val modifier = Modifier.align(Alignment.CenterHorizontally)
                 Text(inputTips, modifier.padding(8.dp))
                 OutlinedTextField(
+                    state = textState,
                     modifier = modifier.padding(horizontal = 16.dp).focusRequester(focusRequester).onEnterKey {
                         if (confirmEnable) {
                             onConfirm(text)
                             onClose()
                         }
                     },
-                    value = text,
-                    onValueChange = {
-                        text = it.trim().take(50)
+                    inputTransformation = InputTransformation {
+                        val filtered = asCharSequence().toString().trim().take(50)
+                        if (filtered != asCharSequence().toString()) {
+                            replace(0, length, filtered)
+                        }
                     },
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     isError = error,
                     label = {
                         if (errorString.isNotEmpty()) {
@@ -323,9 +330,13 @@ private fun ChmodDialog(
         mutableStateOf(defaultPermission)
     }
 
-    var text by remember(permission) {
-        mutableStateOf(permission.value)
+    val textState = rememberTextFieldState(defaultPermission.value)
+    LaunchedEffect(permission) {
+        if (textState.text.toString() != permission.value) {
+            textState.setTextAndPlaceCursorAtEnd(permission.value)
+        }
     }
+    val text = textState.text.toString()
     LaunchedEffect(text) {
         val p = FilePermission.parseIntString(text)
         if (p != null) {
@@ -363,11 +374,15 @@ private fun ChmodDialog(
             ) {
                 val modifier = Modifier.align(Alignment.CenterHorizontally)
                 OutlinedTextField(
+                    state = textState,
                     modifier = modifier,
-                    value = text,
-                    onValueChange = {
-                        text = it.filter { s -> s.isDigit() }.take(4)
+                    inputTransformation = InputTransformation {
+                        val filtered = asCharSequence().filter { s -> s.isDigit() }.take(4).toString()
+                        if (filtered != asCharSequence().toString()) {
+                            replace(0, length, filtered)
+                        }
                     },
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     isError = error,
                     label = {
                         if (errorString.isNotEmpty()) {

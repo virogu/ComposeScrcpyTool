@@ -303,7 +303,7 @@ open class BaseCommand(val configStores: ConfigStores) {
             killServer()
         }
         synchronized(processMap) {
-            processMap.onEach {
+            processMap.forEach {
                 it.value.destroyRecursively()
             }
             processMap.clear()

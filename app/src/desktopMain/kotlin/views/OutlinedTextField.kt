@@ -23,12 +23,15 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,12 +43,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.virogu.ui.view.animateBorderStrokeAsState
+import kotlinx.coroutines.flow.collectLatest
 import theme.materialColors
 import theme.textFieldContentPadding
 
@@ -133,9 +136,9 @@ fun OutlinedTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
     singleLine: Boolean = false,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
@@ -144,64 +147,116 @@ fun OutlinedTextField(
     colors: TextFieldColors = TextFieldDefaults.outlinedTextFieldColors(),
     contentPadding: PaddingValues = textFieldContentPadding(),
 ) {
+    val textFieldState = rememberTextFieldState(value)
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+
+    LaunchedEffect(value) {
+        if (textFieldState.text.toString() != value) {
+            textFieldState.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }
+            .collectLatest { newText ->
+                if (newText != latestValue) {
+                    latestOnValueChange(newText)
+                }
+            }
+    }
+
     // If color is not provided via the text style, use content color as a default
     val textColor = textStyle.color.takeOrElse {
         colors.textColor(enabled).value
     }
     val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
+    val borderStroke = animateBorderStrokeAsState(
+        enabled = enabled,
+        interactionSource = interactionSource,
+        colors = colors,
+        isError = isError,
+    )
+    val lineLimits = if (singleLine) {
+        TextFieldLineLimits.SingleLine
+    } else {
+        TextFieldLineLimits.MultiLine(minHeightInLines = minLines, maxHeightInLines = maxLines)
+    }
 
-    @OptIn(ExperimentalMaterialApi::class)
-    (BasicTextField(
-        value = value,
+    BasicTextField(
+        state = textFieldState,
         modifier = if (label != null) {
             modifier
                 // Merge semantics at the beginning of the modifier chain to ensure padding is
                 // considered part of the text field.
                 .semantics(mergeDescendants = true) {}
-                .padding(top = OutlinedTextFieldTopPadding)
         } else {
             modifier
-        }.background(colors.backgroundColor(enabled).value, shape).defaultMinSize(
+        }.defaultMinSize(
             minWidth = TextFieldDefaults.MinWidth,
             minHeight = TextFieldDefaults.MinHeight
         ),
-        onValueChange = onValueChange,
         enabled = enabled,
         readOnly = readOnly,
         textStyle = mergedTextStyle,
         cursorBrush = SolidColor(colors.cursorColor(isError).value),
-        visualTransformation = visualTransformation,
+        outputTransformation = outputTransformation,
         keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
+        onKeyboardAction = onKeyboardAction,
         interactionSource = interactionSource,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        minLines = minLines,
-        decorationBox = @Composable { innerTextField ->
-            TextFieldDefaults.OutlinedTextFieldDecorationBox(
-                value = value,
-                visualTransformation = visualTransformation,
-                innerTextField = innerTextField,
-                placeholder = placeholder,
-                label = label,
-                leadingIcon = leadingIcon,
-                trailingIcon = trailingIcon,
-                singleLine = singleLine,
-                enabled = enabled,
-                isError = isError,
-                interactionSource = interactionSource,
-                colors = colors,
-                contentPadding = contentPadding,
-                border = {
-                    TextFieldDefaults.BorderBox(
-                        enabled,
-                        isError,
-                        interactionSource,
-                        colors,
-                        shape
-                    )
+        lineLimits = lineLimits,
+        decorator = { innerTextField ->
+            Box {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (label != null) Modifier.padding(top = OutlinedTextFieldTopPadding) else Modifier)
+                        .border(borderStroke.value, shape)
+                        .background(colors.backgroundColor(enabled).value, shape)
+                        .defaultMinSize(
+                            minWidth = TextFieldDefaults.MinWidth,
+                            minHeight = TextFieldDefaults.MinHeight
+                        )
+                        .padding(contentPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (leadingIcon != null) {
+                        leadingIcon()
+                    }
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (textFieldState.text.isEmpty() && placeholder != null) {
+                            CompositionLocalProvider(
+                                LocalContentColor provides colors.placeholderColor(enabled).value,
+                                LocalTextStyle provides mergedTextStyle,
+                            ) {
+                                placeholder()
+                            }
+                        }
+                        innerTextField()
+                    }
+                    if (trailingIcon != null) {
+                        trailingIcon()
+                    }
                 }
-            )
+                if (label != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = 12.dp)
+                            .background(MaterialTheme.colors.background)
+                            .padding(horizontal = 4.dp)
+                    ) {
+                        CompositionLocalProvider(
+                            LocalContentColor provides colors.labelColor(enabled, isError, interactionSource).value,
+                            LocalTextStyle provides MaterialTheme.typography.caption,
+                        ) {
+                            label()
+                        }
+                    }
+                }
+            }
         }
-    ))
+    )
 }

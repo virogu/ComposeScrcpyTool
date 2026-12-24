@@ -128,16 +128,9 @@ fun ConnectDeviceView(
             if (ipString.isEmpty()) {
                 return@label
             }
-            val valid = ipString.split(".").takeIf {
-                it.size == 4
-            }?.let {
-                it.forEach { s ->
-                    s.toIntOrNull() ?: run {
-                        return@let false
-                    }
-                }
-                true
-            } ?: false
+            val valid = ipString.split(".").let { parts ->
+                parts.size == 4 && parts.all { it.toIntOrNull() != null }
+            }
             if (!valid) {
                 logger.info { "IP地址[$ipString]无效" }
                 return@label

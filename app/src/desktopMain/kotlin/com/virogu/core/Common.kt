@@ -64,6 +64,8 @@ object Common {
                     if (!exists()) {
                         mkdirs()
                     }
+                }.onFailure { e ->
+                    logger.warn(e) { "Failed to prepare projectDataDir: ${it.path}" }
                 }
             }
 
