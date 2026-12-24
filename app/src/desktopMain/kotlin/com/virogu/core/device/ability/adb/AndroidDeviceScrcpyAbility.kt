@@ -58,7 +58,7 @@ class AndroidDeviceScrcpyAbility(
     }
 
     private val baseEnvironment = mapOf(
-        "SCRCPY_ICON_PATH" to File(workDir, "logo.svg").absolutePath,
+        "SCRCPY_ICON_DIR" to workDir.absolutePath,
         "SCRCPY_SERVER_PATH" to File(workDir, "scrcpy-server").absolutePath,
     )
 
