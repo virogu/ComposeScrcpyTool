@@ -20,6 +20,7 @@ import org.gradle.api.tasks.bundling.Zip
 import org.gradle.kotlin.dsl.extra
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.support.uppercaseFirstChar
+import java.io.File
 import java.text.DecimalFormat
 
 plugins {
@@ -28,23 +29,11 @@ plugins {
 
 val appBuildInfo = extra["appBuildInfo"] as AppBuildInfo
 
-private val outputDir get() = project.rootDir.resolve("out/main-release")
-private val targetPlatform = listOf("msi", "deb", "dmg")
-
-private fun renameDistribution() {
-    targetPlatform.forEach {
-        logger.lifecycle("rename $it package")
-        outputDir.resolve(it).listFiles()?.filter { f ->
-            f.isFile && f.name.endsWith(".${it}")
-        }?.forEach { f ->
-            val newName = with(appBuildInfo) {
-                "${installProgramName}-${msiPackageVersion}_${gitCommitShortId}.${f.extension}"
-            }
-            logger.lifecycle("rename [${f.name}] to [$newName]")
-            f.renameTo(File(f.parentFile, newName))
-        }
-    }
-}
+val outputDirFile: File = project.rootDir.resolve("out/main-release")
+val targetPlatforms: List<String> = listOf("msi", "deb", "dmg")
+val installName: String = appBuildInfo.installProgramName
+val msiVersion: String = appBuildInfo.msiPackageVersion
+val commitShortId: String = appBuildInfo.gitCommitShortId
 
 val packZip = tasks.register("packZip") {
     description = "packZip"
@@ -56,16 +45,32 @@ val pack = tasks.register("pack") {
     description = "packAll"
     group = "package"
     dependsOn("packageReleaseDistributionForCurrentOS", packZip)
+    val dir = outputDirFile
+    val platforms = targetPlatforms
+    val baseName = installName
+    val version = msiVersion
+    val commitId = commitShortId
     doLast {
-        renameDistribution()
+        val taskLogger = this.logger
+        platforms.forEach { ext ->
+            taskLogger.lifecycle("rename $ext package")
+            dir.resolve(ext).listFiles()?.filter { f ->
+                f.isFile && f.name.endsWith(".$ext")
+            }?.forEach { f ->
+                val newName = "$baseName-${version}_$commitId.${f.extension}"
+                taskLogger.lifecycle("rename [${f.name}] to [$newName]")
+                f.renameTo(File(f.parentFile, newName))
+            }
+        }
     }
 }
 
 val cleanPackDir = tasks.register("cleanPackDir") {
     description = "cleanPackDir"
     group = "package"
+    val dir = outputDirFile
     doLast {
-        outputDir.deleteRecursively()
+        dir.deleteRecursively()
     }
 }
 
@@ -73,29 +78,41 @@ val zipDistributable = tasks.register<Zip>("zipDistributable") {
     description = "zipDistributable"
     group = "package"
     mustRunAfter("createReleaseDistributable")
-    val path = outputDir.resolve("app/${appBuildInfo.installProgramName}")
+    val path = outputDirFile.resolve("app/$installName")
     from(path.path)
-    with(appBuildInfo) {
-        archiveBaseName.set(installProgramName)
-        archiveVersion.set("${msiPackageVersion}_$gitCommitShortId")
-        archiveExtension.set("zip")
-    }
-    destinationDirectory.set(outputDir.resolve("zip"))
+    archiveBaseName.set(installName)
+    archiveVersion.set("${msiVersion}_$commitShortId")
+    archiveExtension.set("zip")
+    destinationDirectory.set(outputDirFile.resolve("zip"))
+    val archiveFileProvider = archiveFile
     doLast {
-        val zipFile = archiveFile.get().asFile
+        val zipFile = archiveFileProvider.get().asFile
         val size = DecimalFormat(".##").format(zipFile.length() / (1024 * 1024f))
-        logger.lifecycle("zip file [${zipFile.path}] success, size: ${size}MB")
+        this.logger.lifecycle("zip file [${zipFile.path}] success, size: ${size}MB")
     }
 }
 
-targetPlatform.forEach { packName ->
+targetPlatforms.forEach { packName ->
     val packNameCap = packName.uppercaseFirstChar()
     tasks.register("pack${packNameCap}") {
         description = "pack${packNameCap}"
         group = "package"
         dependsOn("packageRelease$packNameCap")
+        val dir = outputDirFile
+        val baseName = installName
+        val version = msiVersion
+        val commitId = commitShortId
+        val ext = packName
         doLast {
-            renameDistribution()
+            val taskLogger = this.logger
+            taskLogger.lifecycle("rename $ext package")
+            dir.resolve(ext).listFiles()?.filter { f ->
+                f.isFile && f.name.endsWith(".$ext")
+            }?.forEach { f ->
+                val newName = "$baseName-${version}_$commitId.${f.extension}"
+                taskLogger.lifecycle("rename [${f.name}] to [$newName]")
+                f.renameTo(File(f.parentFile, newName))
+            }
         }
     }
 }
