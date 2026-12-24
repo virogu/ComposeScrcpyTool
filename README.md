@@ -1,17 +1,34 @@
-## ComposeScrcpyTool
+<div align="center">
 
-- [English](README-en.md)
-- [简体中文](README.md)
+<img src="app/logo/logo.png" alt="ComposeScrcpyTool" width="96" />
 
-**ComposeScrcpyTool** 是一款使用 [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) 
-进行开发的 安卓/鸿蒙 设备辅助工具，主要功能：
+# ComposeScrcpyTool
+
+基于 [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) 开发的跨平台 安卓/鸿蒙 设备辅助工具
+
+**简体中文** · [English](README-en.md)
+
+[![Release](https://img.shields.io/github/v/release/virogu/ComposeScrcpyTool?style=flat-square)](https://github.com/virogu/ComposeScrcpyTool/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/virogu/ComposeScrcpyTool/total?style=flat-square&color=brightgreen)](https://github.com/virogu/ComposeScrcpyTool/releases)
+[![License](https://img.shields.io/github/license/virogu/ComposeScrcpyTool?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x64%20%7C%20macOS%20arm64-blue?style=flat-square)](https://github.com/virogu/ComposeScrcpyTool/releases/latest)
+
+[下载最新版本](https://github.com/virogu/ComposeScrcpyTool/releases/latest) · [安装运行](#安装运行) · [主界面](#主界面) · [开源声明](#开源声明)
+
+</div>
+
+---
+
+主要功能：
 
 - [Scrcpy设备投屏](https://github.com/Genymobile/scrcpy)（暂不支持鸿蒙）：无需root权限即可通过 USB连接/网络连接Android设备，显示设备画面和控制设备
 - 文件管理：文件浏览、详情、导入、导出、设置权限等。
 - 进程管理：正在运行进程列表、停止进程等
 - 辅助工具：模拟设备物理键操作、截屏等
 
-支持Windows、Linux、MacOS（理论上支持，本人无MacOs环境，未编译测试）。
+支持 **Windows (x64)**、**Linux (x64)**、**macOS (Apple Silicon / arm64)**，通过 GitHub Actions 自动构建发布。
+
+最新版本可在 [GitHub Releases](https://github.com/virogu/ComposeScrcpyTool/releases) 下载。
 
 ### 安装运行
 
@@ -53,9 +70,11 @@ xdg-desktop-menu: No writable system menu directory found.
 sudo mkdir /usr/share/desktop-directories/
 ```
 
-#### MacOs
+#### macOS
 
-暂未进行编译测试 ，需要的话自行补充相关内容（adb、scrcpy等相关资源文件）再编译运行
+已通过 GitHub Actions 自动打包发布 `.dmg` 安装包（**Apple Silicon / arm64**），下载后打开 `.dmg` 将应用拖入 `Applications` 即可使用。
+
+> 提示：安装包未进行 Apple 签名/公证，首次打开若提示「无法验证开发者」或「已损坏」，可在终端执行 `xattr -cr /Applications/ScrcpyTool.app` 后重试，或在「系统设置 → 隐私与安全性」中点击「仍要打开」。
 
 ### 设备要求
 Android版本需要API21（Android 5.0），并且要开启USB调试

@@ -1,16 +1,34 @@
-## ComposeScrcpyTool
+<div align="center">
 
-- [English](README-en.md)
-- [简体中文](README.md)
+<img src="app/logo/logo.png" alt="ComposeScrcpyTool" width="96" />
 
-**ComposeScrcpyTool** is an Android/HarmonyOS device assistance tool developed using [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform). The main features include:
+# ComposeScrcpyTool
+
+A cross-platform Android/HarmonyOS device assistance tool built with [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform)
+
+[简体中文](README.md) · **English**
+
+[![Release](https://img.shields.io/github/v/release/virogu/ComposeScrcpyTool?style=flat-square)](https://github.com/virogu/ComposeScrcpyTool/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/virogu/ComposeScrcpyTool/total?style=flat-square&color=brightgreen)](https://github.com/virogu/ComposeScrcpyTool/releases)
+[![License](https://img.shields.io/github/license/virogu/ComposeScrcpyTool?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x64%20%7C%20macOS%20arm64-blue?style=flat-square)](https://github.com/virogu/ComposeScrcpyTool/releases/latest)
+
+[Download](https://github.com/virogu/ComposeScrcpyTool/releases/latest) · [Installation](#installation-and-running) · [Main Interface](#main-interface) · [Open Source](#open-source-declaration)
+
+</div>
+
+---
+
+Main features:
 
 - [Scrcpy](https://github.com/Genymobile/scrcpy) (device screen mirroring, not yet supported for HarmonyOS): Mirror and control Android devices via USB or network connection without root permissions.
 - File management: Browse files, view details, import, export, set permissions, etc.
 - Process management: List running processes, stop processes, etc.
 - Utility tools: Simulate physical key operations on devices, take screenshots, etc.
 
-Supported on Windows, Linux, and macOS (theoretically supported, not tested due to lack of macOS environment for compilation).
+Supported on **Windows (x64)**, **Linux (x64)**, and **macOS (Apple Silicon / arm64)**, automatically built and released via GitHub Actions.
+
+Download the latest release from [GitHub Releases](https://github.com/virogu/ComposeScrcpyTool/releases).
 
 
 ### Installation and Running
@@ -51,9 +69,11 @@ Run this:
 sudo mkdir /usr/share/desktop-directories/
 ```
 
-#### MacOs
+#### macOS
 
-The compilation test has not been conducted yet. If needed, please add the relevant content (files related to adb, scrcpy, etc.) yourself before compiling and running.
+Automatically packaged and released as a `.dmg` installer (**Apple Silicon / arm64**) via GitHub Actions. Open the `.dmg` and drag the app into `Applications`.
+
+> Note: Since the app is not Apple-signed/notarized, if macOS blocks it on first launch, run `xattr -cr /Applications/ScrcpyTool.app` in Terminal or click "Open Anyway" in System Settings → Privacy & Security.
 
 ### Device Requirements
 

@@ -80,10 +80,59 @@ jobs:
           path: ./all-assets
           merge-multiple: true
 
+      - name: Generate Release Body
+        shell: bash
+        run: |
+          BASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}"
+
+          find_asset() {
+            local ext="$1"
+            find ./all-assets -maxdepth 3 -type f -name "*.${ext}" -printf '%f\n' | head -n 1
+          }
+
+          MSI_FILE=$(find_asset "msi")
+          ZIP_FILE=$(find_asset "zip")
+          DEB_FILE=$(find_asset "deb")
+          DMG_FILE=$(find_asset "dmg")
+
+          {
+            echo "### Download based on your OS"
+            echo ""
+            echo "| OS | Download |"
+            echo "| --- | --- |"
+
+            WIN_LINKS=""
+            if [ -n "$MSI_FILE" ]; then
+              WIN_LINKS="[![Setup x64](https://img.shields.io/badge/Setup-x64-0078D6?style=for-the-badge&logo=windows&logoColor=white)](${BASE_URL}/${MSI_FILE})"
+            fi
+            if [ -n "$ZIP_FILE" ]; then
+              [ -n "$WIN_LINKS" ] && WIN_LINKS="${WIN_LINKS}<br>"
+              WIN_LINKS="${WIN_LINKS}[![Portable x64](https://img.shields.io/badge/Portable-x64-5C9CE6?style=for-the-badge&logo=windows&logoColor=white)](${BASE_URL}/${ZIP_FILE})"
+            fi
+            if [ -n "$WIN_LINKS" ]; then
+              echo "| **Windows** | ${WIN_LINKS} |"
+            fi
+
+            if [ -n "$DMG_FILE" ]; then
+              echo "| **macOS** | [![DMG Apple Silicon](https://img.shields.io/badge/DMG-Apple_Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](${BASE_URL}/${DMG_FILE}) |"
+            fi
+
+            if [ -n "$DEB_FILE" ]; then
+              echo "| **Linux** | [![Deb x64](https://img.shields.io/badge/DebPackage-x64-D70A53?style=for-the-badge&logo=debian&logoColor=white)](${BASE_URL}/${DEB_FILE}) |"
+            fi
+
+            echo ""
+            echo "> **macOS Note:** The app is not Apple-signed/notarized. If blocked on first launch, run \`xattr -cr /Applications/ScrcpyTool.app\` in Terminal or allow it in *System Settings → Privacy & Security*."
+            echo ""
+          } > ./release_body.md
+
+          cat ./release_body.md
+
       - name: Finalize Release
         uses: softprops/action-gh-release@v2
         with:
           files: ./all-assets/**/*
+          body_path: ./release_body.md
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
